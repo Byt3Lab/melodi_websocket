@@ -1,0 +1,147 @@
+/**
+ * Styles dédiés à la SPA d'administration `melodi_websocket` (/admin/melodi_websocket).
+ * Mobile-first, basé sur les tokens CSS du MELODI Design System (`var(--ds-*)`).
+ */
+
+#melodi-websocket-admin-root {
+  max-width: 1280px;
+
+  .mws-hero-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--ds-radius-lg, 12px);
+    background: var(--ds-color-primary-subtle, #eff6ff);
+    border: 1px solid var(--ds-primitive-blue-200, #bfdbfe);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .mws-tabs-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+
+  .mws-section-title {
+    font-size: var(--ds-font-size-xs, 0.75rem);
+    font-weight: var(--ds-font-weight-semibold, 600);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ds-color-text-muted, #64748b);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--ds-color-border-subtle, #e2e8f0);
+  }
+
+  .mws-secret-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    .ds-input {
+      padding-right: 2.75rem;
+    }
+
+    .mws-secret-toggle {
+      position: absolute;
+      right: 0.5rem;
+      background: transparent;
+      border: none;
+      padding: 0.25rem 0.4rem;
+      border-radius: var(--ds-radius-sm, 6px);
+      color: var(--ds-color-text-muted, #64748b);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
+
+      &:hover {
+        background: var(--ds-color-surface-hover, #f1f5f9);
+        color: var(--ds-color-text, #0f172a);
+      }
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px var(--ds-color-focus-ring);
+      }
+    }
+  }
+
+  .mws-toggle-tile {
+    cursor: pointer;
+    border-radius: var(--ds-radius-md, 10px);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+
+    &:hover {
+      border-color: var(--ds-color-border-strong, #cbd5e1);
+    }
+  }
+
+  .mws-switch {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 40px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--ds-color-border-strong, #cbd5e1);
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.18s ease;
+    margin-top: 2px;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
+      transition: transform 0.18s ease;
+    }
+
+    &:checked {
+      background: var(--ds-color-primary, #002a4e);
+
+      &::after {
+        transform: translateX(18px);
+      }
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--ds-color-focus-ring);
+    }
+  }
+
+  .mws-code-box {
+    background: var(--ds-color-surface-subtle, #f8fafc);
+    border: 1px solid var(--ds-color-border, #e2e8f0);
+    border-radius: var(--ds-radius-md, 8px);
+    padding: 0.85rem 1rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--ds-color-text, #0f172a);
+    overflow-x: auto;
+    margin-bottom: 0;
+  }
+
+  .mws-json-input {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.84rem;
+    min-height: 120px;
+  }
+
+  .mws-empty-state {
+    padding: 2.25rem 1rem;
+    text-align: center;
+    color: var(--ds-color-text-muted, #64748b);
+  }
+}

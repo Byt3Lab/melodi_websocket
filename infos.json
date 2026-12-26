@@ -1,0 +1,13 @@
+{
+  "name": "melodi_websocket",
+  "title": "MELODI WebSocket Server",
+  "version": "1.0.0",
+  "description": "Connecteur officiel temps réel entre MELODI ERP et Melodi WebSocket Server (broadcast, présence, sessions, client TypeScript et Action Hooks inter-modules).",
+  "author": "BYT3LAB",
+  "category": "infrastructure",
+  "icon": "lan",
+  "depends": [
+    "base"
+  ],
+  "depends_python": []
+}

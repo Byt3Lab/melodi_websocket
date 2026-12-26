@@ -1,0 +1,111 @@
+<div
+  class="mws-dashboard-widget p-3 p-md-4 h-100 d-flex flex-column justify-content-between gap-3"
+  id="mws-dashboard-widget"
+  data-ws-enabled="{{ 'true' if ws_enabled else 'false' }}"
+  data-ws-url="{{ ws_url }}"
+  data-label-checking="{{ t('mws.status_checking', 'Vérification...') }}"
+  data-label-functional="{{ t('mws.widget_status_functional', 'Connecté & fonctionnel') }}"
+  data-label-degraded="{{ t('mws.widget_status_degraded', 'Dégradé') }}"
+  data-label-connecting="{{ t('mws.widget_status_connecting', 'Connexion...') }}"
+  data-label-reconnecting="{{ t('mws.widget_status_reconnecting', 'Reconnexion...') }}"
+  data-label-disconnected="{{ t('mws.widget_status_disconnected', 'Déconnecté') }}"
+  data-label-offline="{{ t('mws.widget_status_offline', 'Hors ligne') }}"
+  data-label-server-online="{{ t('mws.widget_server_online', 'Joignable') }}"
+  data-label-server-offline="{{ t('mws.widget_server_offline', 'Inaccessible') }}"
+  data-label-server-disabled="{{ t('mws.widget_server_disabled', 'Désactivé') }}"
+  data-label-not-configured="{{ t('mws.widget_not_configured', 'Non configuré') }}"
+>
+  <!-- En-tête du widget -->
+  <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2">
+    <div class="d-flex align-items-center gap-2 min-w-0">
+      <div class="mws-widget-icon" aria-hidden="true">
+        <img src="{{ _url('icons', {'name': 'lan', 'fill': '#0284c7'}) }}" alt="" width="20" height="20" />
+      </div>
+      <div class="min-w-0">
+        <h2 class="h6 fw-bold mb-0 text-truncate">{{ t('mws.widget_title', 'Connexion WebSocket') }}</h2>
+        <p class="text-muted small mb-0 text-truncate">{{ t('mws.widget_subtitle', 'État temps réel du client navigateur et du serveur WebSocket') }}</p>
+      </div>
+    </div>
+    <span
+      id="mws-w-global-badge"
+      class="ds-badge ds-badge-pill ds-badge-dot ds-badge-neutral flex-shrink-0"
+      role="status"
+      aria-live="polite"
+    >
+      {{ t('mws.status_checking', 'Vérification...') }}
+    </span>
+  </div>
+
+  <!-- État détaillé : Client navigateur vs Serveur WebSocket -->
+  <div class="row g-2">
+    <div class="col-12 col-sm-6">
+      <div class="mws-status-tile p-2.5 h-100">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+          <span class="mws-tile-label">{{ t('mws.widget_browser_label', 'Client navigateur (WS)') }}</span>
+          <span id="mws-w-browser-dot" class="mws-status-dot mws-dot-neutral" aria-hidden="true"></span>
+        </div>
+        <div id="mws-w-browser-state" class="fw-semibold small text-truncate">
+          {{ t('mws.status_checking', 'Vérification...') }}
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-6">
+      <div class="mws-status-tile p-2.5 h-100">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+          <span class="mws-tile-label">{{ t('mws.widget_server_label', 'Serveur WebSocket') }}</span>
+          <span id="mws-w-server-dot" class="mws-status-dot mws-dot-neutral" aria-hidden="true"></span>
+        </div>
+        <div id="mws-w-server-state" class="fw-semibold small text-truncate">
+          {{ t('mws.status_checking', 'Vérification...') }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Métriques temps réel -->
+  <div class="row g-2">
+    <div class="col-4">
+      <div class="mws-kpi-box text-center p-2 h-100">
+        <div class="mws-kpi-label text-truncate">{{ t('mws.kpi_connections', 'Connexions') }}</div>
+        <div id="mws-w-connections" class="mws-kpi-value">-</div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="mws-kpi-box text-center p-2 h-100">
+        <div class="mws-kpi-label text-truncate">{{ t('mws.kpi_channels', 'Canaux actifs') }}</div>
+        <div id="mws-w-channels" class="mws-kpi-value">-</div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="mws-kpi-box text-center p-2 h-100">
+        <div class="mws-kpi-label text-truncate">{{ t('mws.widget_latency', 'Latence') }}</div>
+        <div id="mws-w-latency" class="mws-kpi-value">-</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Endpoint & diagnostic -->
+  <div class="mws-endpoint-bar d-flex align-items-center justify-content-between gap-2 px-2.5 py-2">
+    <span class="mws-tile-label flex-shrink-0">{{ t('mws.widget_endpoint', 'Endpoint') }}</span>
+    <code id="mws-w-endpoint" class="small text-truncate">{{ ws_url or t('mws.widget_not_configured', 'Non configuré') }}</code>
+  </div>
+
+  <div id="mws-w-error" class="ds-alert ds-alert-danger small py-2 px-2.5 mb-0 d-none" role="alert"></div>
+
+  <!-- Pied de widget : actions -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
+    <div class="d-flex align-items-center gap-2">
+      <button type="button" id="mws-w-btn-refresh" class="ds-btn ds-btn-secondary ds-btn-sm">
+        <img src="{{ _url('icons', {'name': 'refresh', 'fill': 'currentColor'}) }}" alt="" width="14" height="14" />
+        <span>{{ t('mws.refresh', 'Actualiser') }}</span>
+      </button>
+      <button type="button" id="mws-w-btn-reconnect" class="ds-btn ds-btn-outline ds-btn-sm d-none">
+        <span>{{ t('mws.widget_reconnect', 'Reconnecter') }}</span>
+      </button>
+    </div>
+    <a href="/admin/melodi_websocket/" class="ds-btn ds-btn-primary ds-btn-sm text-decoration-none">
+      <span>{{ t('mws.widget_open_console', 'Configurer') }}</span>
+      <img src="{{ _url('icons', {'name': 'open_in_new', 'fill': 'white'}) }}" alt="" width="13" height="13" />
+    </a>
+  </div>
+</div>

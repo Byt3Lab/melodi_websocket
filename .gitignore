@@ -1,24 +1,5 @@
-# Binaires et dossiers de distribution Go
-dist/
-bin/
-*.exe
-*.exe~
-*.dll
-*.so
-*.dylib
-
-# Fichiers de configuration générés / runtime
-storage/config.json
-*.db
-cookies.txt
-
-# Variables d'environnement locales
-.env
-.env.local
-
-# Fichiers système et éditeurs
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
 .DS_Store
-.idea/
-.vscode/
-*.swp
-*~

@@ -1,0 +1,341 @@
+<div class="container-fluid py-3 py-md-4 px-3 px-md-4" id="melodi-websocket-admin-root">
+  <!-- En-tête -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+    <div class="d-flex align-items-start align-items-sm-center gap-3">
+      <div class="mws-hero-icon" aria-hidden="true">
+        <img src="{{ _url('icons', {'name': 'lan', 'fill': '#0284c7'}) }}" alt="" width="24" height="24" />
+      </div>
+      <div>
+        <h1 class="h4 fw-bold mb-1">{{ t('mws.title', 'Melodi WebSocket Server') }}</h1>
+        <p class="text-muted small mb-0">
+          {{ t('mws.subtitle', 'Connecteur temps réel entre MELODI ERP et Melodi WebSocket Server (broadcast, présence, supervision et hooks inter-modules).') }}
+        </p>
+      </div>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span id="mws-live-badge" class="ds-badge ds-badge-pill ds-badge-dot ds-badge-neutral">
+        {{ t('mws.status_checking', 'Vérification...') }}
+      </span>
+      <button type="button" id="mws-btn-refresh" class="ds-btn ds-btn-secondary ds-btn-sm">
+        <img src="{{ _url('icons', {'name': 'refresh', 'fill': 'currentColor'}) }}" alt="" width="15" height="15" />
+        <span>{{ t('mws.refresh', 'Actualiser') }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bandeau KPIs temps réel -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="ds-stat-card d-flex align-items-center justify-content-between p-3">
+        <div>
+          <div class="ds-stat-label">{{ t('mws.kpi_connections', 'Connexions') }}</div>
+          <div class="ds-stat-value" id="mws-kpi-connections">0</div>
+        </div>
+        <div class="ds-stat-icon-wrapper" aria-hidden="true">
+          <img src="{{ _url('icons', {'name': 'lan', 'fill': '#0284c7'}) }}" alt="" width="20" height="20" />
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="ds-stat-card d-flex align-items-center justify-content-between p-3">
+        <div>
+          <div class="ds-stat-label">{{ t('mws.kpi_channels', 'Canaux actifs') }}</div>
+          <div class="ds-stat-value" id="mws-kpi-channels">0</div>
+        </div>
+        <div class="ds-stat-icon-wrapper" aria-hidden="true">
+          <img src="{{ _url('icons', {'name': 'hub', 'fill': '#4f46e5'}) }}" alt="" width="20" height="20" />
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="ds-stat-card d-flex align-items-center justify-content-between p-3">
+        <div>
+          <div class="ds-stat-label">{{ t('mws.kpi_sessions', 'Sessions / Grâce') }}</div>
+          <div class="ds-stat-value" id="mws-kpi-sessions">0 / 0</div>
+        </div>
+        <div class="ds-stat-icon-wrapper" aria-hidden="true">
+          <img src="{{ _url('icons', {'name': 'schedule', 'fill': '#d97706'}) }}" alt="" width="20" height="20" />
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="ds-stat-card d-flex align-items-center justify-content-between p-3">
+        <div class="min-w-0">
+          <div class="ds-stat-label">{{ t('mws.kpi_mode', 'Mode / Latence') }}</div>
+          <div class="h6 fw-bold mb-0 text-truncate" id="mws-kpi-mode">-</div>
+        </div>
+        <div class="ds-stat-icon-wrapper" aria-hidden="true">
+          <img src="{{ _url('icons', {'name': 'speed', 'fill': '#059669'}) }}" alt="" width="20" height="20" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback dynamique -->
+  <div id="mws-feedback" class="d-none mb-3" role="status" aria-live="polite"></div>
+
+  <!-- Barre d'onglets Segmented Control (Design System MELODI) -->
+  <div class="mws-tabs-scroll mb-3">
+    <div class="ds-segmented-control" role="tablist" aria-label="{{ t('mws.title', 'Melodi WebSocket Server') }}">
+      <button
+        type="button"
+        class="ds-segmented-item active"
+        role="tab"
+        aria-selected="true"
+        data-mws-tab="config"
+      >
+        <img src="{{ _url('icons', {'name': 'settings', 'fill': 'currentColor'}) }}" alt="" width="15" height="15" />
+        <span>{{ t('mws.tab_config', 'Configuration') }}</span>
+      </button>
+      <button
+        type="button"
+        class="ds-segmented-item"
+        role="tab"
+        aria-selected="false"
+        data-mws-tab="monitor"
+      >
+        <img src="{{ _url('icons', {'name': 'monitoring', 'fill': 'currentColor'}) }}" alt="" width="15" height="15" />
+        <span>{{ t('mws.tab_monitor', 'Supervision') }}</span>
+        <span class="ds-segmented-count" id="mws-tab-clients-count">0</span>
+      </button>
+      <button
+        type="button"
+        class="ds-segmented-item"
+        role="tab"
+        aria-selected="false"
+        data-mws-tab="broadcast"
+      >
+        <img src="{{ _url('icons', {'name': 'send', 'fill': 'currentColor'}) }}" alt="" width="15" height="15" />
+        <span>{{ t('mws.tab_broadcast', 'Test Broadcast') }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Onglet 1 : Configuration -->
+  <section data-mws-panel="config" role="tabpanel" class="ds-card p-3 p-md-4 shadow-sm">
+    <form id="mws-config-form" class="row g-4">
+      <div class="col-12">
+        <div class="mws-section-title">{{ t('mws.section_endpoints', 'Connexion & Endpoints') }}</div>
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="ds-label small fw-semibold mb-1" for="mws-internal-url">
+              {{ t('mws.internal_url', 'URL interne du serveur WebSocket') }} <span class="text-danger">*</span>
+            </label>
+            <input type="url" id="mws-internal-url" class="ds-input w-100" placeholder="http://127.0.0.1:8070" required />
+            <div class="form-text small text-muted">
+              {{ t('mws.internal_url_hint', 'URL HTTP joignable par le backend Python MELODI (endpoints /internal/*).') }}
+            </div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="ds-label small fw-semibold mb-1" for="mws-public-ws-url">
+              {{ t('mws.public_ws_url', 'URL WebSocket publique navigateur (optionnel)') }}
+            </label>
+            <input type="text" id="mws-public-ws-url" class="ds-input w-100" placeholder="wss://ws.monerp.com/ws" />
+            <div class="form-text small text-muted">
+              {{ t('mws.public_ws_url_hint', 'Laisser vide pour dériver automatiquement depuis l’URL interne.') }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <div class="mws-section-title">{{ t('mws.section_security', 'Sécurité & Résilience') }}</div>
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="ds-label small fw-semibold mb-0" for="mws-secret">
+                {{ t('mws.secret', 'Secret interne partagé (X-Internal-Secret)') }}
+              </label>
+              <span id="mws-secret-badge" class="ds-badge ds-badge-pill ds-badge-neutral"></span>
+            </div>
+            <div class="mws-secret-group">
+              <input
+                type="password"
+                id="mws-secret"
+                class="ds-input w-100"
+                autocomplete="new-password"
+                placeholder="{{ t('mws.secret_placeholder', 'Laisser vide pour conserver le secret actuel') }}"
+              />
+              <button
+                type="button"
+                id="mws-btn-toggle-secret"
+                class="mws-secret-toggle"
+                aria-label="Afficher ou masquer le secret"
+              >
+                <img src="{{ _url('icons', {'name': 'visibility', 'fill': 'currentColor'}) }}" alt="" width="16" height="16" />
+              </button>
+            </div>
+            <div class="form-text small text-muted" id="mws-secret-status"></div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-md-3">
+            <label class="ds-label small fw-semibold mb-1" for="mws-timeout">
+              {{ t('mws.timeout_seconds', 'Timeout HTTP (sec)') }}
+            </label>
+            <input type="number" id="mws-timeout" class="ds-input w-100" min="1" max="60" value="5" />
+          </div>
+
+          <div class="col-12 col-sm-6 col-md-3">
+            <label class="ds-label small fw-semibold mb-1" for="mws-grace">
+              {{ t('mws.grace_period', 'Période de grâce (sec)') }}
+            </label>
+            <input type="number" id="mws-grace" class="ds-input w-100" min="0" max="3600" value="180" />
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <div class="mws-section-title">{{ t('mws.section_options', 'Options') }}</div>
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="ds-info-tile mws-toggle-tile justify-content-between align-items-center w-100 mb-0" for="mws-enabled">
+              <div>
+                <div class="fw-semibold small">{{ t('mws.enabled', 'Activer la connexion temps réel WebSocket') }}</div>
+                <div class="text-muted small">{{ t('mws.enabled_hint', 'Expose window.wsManager et la façade app.websocket_service aux modules.') }}</div>
+              </div>
+              <input type="checkbox" id="mws-enabled" class="mws-switch" checked />
+            </label>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="ds-info-tile mws-toggle-tile justify-content-between align-items-center w-100 mb-0" for="mws-verify-ssl">
+              <div>
+                <div class="fw-semibold small">{{ t('mws.verify_ssl', 'Vérifier les certificats SSL/TLS') }}</div>
+                <div class="text-muted small">{{ t('mws.verify_ssl_hint', 'Recommandé en production lorsque le serveur WebSocket est exposé en HTTPS.') }}</div>
+              </div>
+              <input type="checkbox" id="mws-verify-ssl" class="mws-switch" checked />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 d-flex flex-column-reverse flex-sm-row justify-content-end gap-2 pt-3 border-top">
+        <button type="button" id="mws-btn-test" class="ds-btn ds-btn-outline ds-btn-sm">
+          <img src="{{ _url('icons', {'name': 'cable', 'fill': 'currentColor'}) }}" alt="" width="15" height="15" />
+          <span>{{ t('mws.test_connection', 'Tester la connexion') }}</span>
+        </button>
+        <button type="submit" id="mws-btn-save" class="ds-btn ds-btn-primary ds-btn-sm">
+          <img src="{{ _url('icons', {'name': 'save', 'fill': 'currentColor'}) }}" alt="" width="15" height="15" />
+          <span>{{ t('mws.save', 'Enregistrer la configuration') }}</span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Onglet 2 : Supervision Temps Réel -->
+  <section data-mws-panel="monitor" role="tabpanel" class="d-none">
+    <div class="ds-card p-3 p-md-4 shadow-sm">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-2 mb-3">
+        <div>
+          <h2 class="h6 fw-bold mb-0">{{ t('mws.clients_title', 'Clients connectés') }}</h2>
+          <p class="text-muted small mb-0">{{ t('mws.clients_subtitle', 'Sessions WebSocket actives actuellement gérées par Melodi WebSocket Server.') }}</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <input
+            type="search"
+            id="mws-clients-filter"
+            class="ds-input"
+            style="min-width: 200px;"
+            placeholder="{{ t('mws.filter_placeholder', 'Filtrer par canal ou user_id...') }}"
+          />
+          <button type="button" id="mws-btn-reload-clients" class="ds-btn ds-btn-secondary ds-btn-sm">
+            {{ t('mws.reload_clients', 'Rafraîchir') }}
+          </button>
+        </div>
+      </div>
+
+      <div class="ds-table-container">
+        <table class="ds-table ds-table-hover w-100">
+          <thead>
+            <tr>
+              <th>{{ t('mws.col_client_id', 'Client ID') }}</th>
+              <th>{{ t('mws.col_user_id', 'Utilisateur') }}</th>
+              <th>{{ t('mws.col_channels', 'Canaux') }}</th>
+              <th>{{ t('mws.col_ip', 'IP') }}</th>
+              <th class="text-end">{{ t('mws.col_actions', 'Actions') }}</th>
+            </tr>
+          </thead>
+          <tbody id="mws-clients-tbody">
+            <tr>
+              <td colspan="5" class="mws-empty-state small">
+                {{ t('mws.clients_empty', 'Aucun client connecté.') }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-3">
+        <ds-pagination id="mws-clients-pagination" page="1" per-page="20" total="0"></ds-pagination>
+      </div>
+    </div>
+  </section>
+
+  <!-- Onglet 3 : Test Broadcast -->
+  <section data-mws-panel="broadcast" role="tabpanel" class="d-none">
+    <div class="row g-3">
+      <div class="col-12 col-lg-7">
+        <div class="ds-card p-3 p-md-4 shadow-sm h-100">
+          <div class="mws-section-title">{{ t('mws.bc_title', 'Diffuser un événement de test') }}</div>
+          <form id="mws-broadcast-form" class="row g-3">
+            <div class="col-12">
+              <label class="ds-label small fw-semibold mb-1" for="mws-bc-event">
+                {{ t('mws.bc_event', 'Nom de l’événement') }} <span class="text-danger">*</span>
+              </label>
+              <input type="text" id="mws-bc-event" class="ds-input w-100" value="melodi:test" required />
+            </div>
+            <div class="col-12 col-sm-6">
+              <label class="ds-label small fw-semibold mb-1" for="mws-bc-channels">
+                {{ t('mws.bc_channels', 'Canaux (séparés par virgule)') }}
+              </label>
+              <input type="text" id="mws-bc-channels" class="ds-input w-100" placeholder="ex: global, orders" />
+            </div>
+            <div class="col-12 col-sm-6">
+              <label class="ds-label small fw-semibold mb-1" for="mws-bc-users">
+                {{ t('mws.bc_users', 'User IDs (séparés par virgule)') }}
+              </label>
+              <input type="text" id="mws-bc-users" class="ds-input w-100" placeholder="ex: user_1, user_2" />
+            </div>
+            <div class="col-12">
+              <label class="ds-label small fw-semibold mb-1" for="mws-bc-data">
+                {{ t('mws.bc_data', 'Données JSON') }}
+              </label>
+              <textarea id="mws-bc-data" class="ds-input mws-json-input w-100" rows="4">{"message": "Hello from MELODI ERP"}</textarea>
+            </div>
+            <div class="col-12 d-flex justify-content-end pt-2 border-top">
+              <button type="submit" id="mws-btn-broadcast" class="ds-btn ds-btn-primary ds-btn-sm">
+                <img src="{{ _url('icons', {'name': 'send', 'fill': 'currentColor'}) }}" alt="" width="15" height="15" />
+                <span>{{ t('mws.bc_send', 'Envoyer le broadcast') }}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-5">
+        <div class="ds-card p-3 p-md-4 shadow-sm h-100">
+          <div class="mws-section-title">{{ t('mws.integration_title', 'Utilisation depuis un autre module') }}</div>
+          <p class="text-muted small mb-2">
+            {{ t('mws.integration_hint', 'Appelez le hook découplé melodi_websocket depuis n’importe quel module Python :') }}
+          </p>
+          <pre class="mws-code-box mb-3"><code>await self.app.hook_manager.action.execute(
+    "melodi_websocket",
+    "emit_to_channel",
+    {
+        "channel": "orders",
+        "event": "order:created",
+        "data": {"id": 42},
+    },
+)</code></pre>
+          <p class="text-muted small mb-2">
+            {{ t('mws.integration_js_hint', 'Et écoutez côté navigateur via window.wsManager :') }}
+          </p>
+          <pre class="mws-code-box"><code>window.wsManager?.subscribe("orders");
+window.wsManager?.on("order:created", (data) =&gt; {
+  console.log(data);
+});</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
