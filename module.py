@@ -7,7 +7,7 @@ from typing import Any
 
 import jinja2
 
-from core.module import ApplicationModule, Permission
+from core.module import ApplicationModule, Perm
 from core.utils import _url
 from modules.melodi_websocket.config import (
     ASSET_HANDLE_CLIENT,
@@ -45,37 +45,32 @@ class MelodiWebSocketModule(ApplicationModule):
         self.config_service: WebSocketConfigService | None = None
         self.ws_client: WebSocketClientService | None = None
 
-    def _get_permissions(self) -> list[Permission]:
-        return [
-            Permission(
-                self,
-                "config:read",
-                description="Consulter la configuration Melodi WebSocket Server",
-                title_key="mws.perm_config_read_title",
-                description_key="mws.perm_config_read_desc",
-            ),
-            Permission(
-                self,
-                "config:write",
-                description="Modifier, tester et administrer Melodi WebSocket Server",
-                title_key="mws.perm_config_write_title",
-                description_key="mws.perm_config_write_desc",
-            ),
-            Permission(
-                self,
-                "monitor:read",
-                description="Superviser les clients, canaux et sessions WebSocket actifs",
-                title_key="mws.perm_monitor_read_title",
-                description_key="mws.perm_monitor_read_desc",
-            ),
-            Permission(
-                self,
-                "broadcast:write",
-                description="Diffuser des événements temps réel via Melodi WebSocket Server",
-                title_key="mws.perm_broadcast_write_title",
-                description_key="mws.perm_broadcast_write_desc",
-            ),
-        ]
+    permissions = [
+        Perm(
+            "config:read",
+            "Consulter la configuration Melodi WebSocket Server",
+            title_key="mws.perm_config_read_title",
+            description_key="mws.perm_config_read_desc",
+        ),
+        Perm(
+            "config:write",
+            "Modifier, tester et administrer Melodi WebSocket Server",
+            title_key="mws.perm_config_write_title",
+            description_key="mws.perm_config_write_desc",
+        ),
+        Perm(
+            "monitor:read",
+            "Superviser les clients, canaux et sessions WebSocket actifs",
+            title_key="mws.perm_monitor_read_title",
+            description_key="mws.perm_monitor_read_desc",
+        ),
+        Perm(
+            "broadcast:write",
+            "Diffuser des événements temps réel via Melodi WebSocket Server",
+            title_key="mws.perm_broadcast_write_title",
+            description_key="mws.perm_broadcast_write_desc",
+        ),
+    ]
 
     async def run_dev_migrations(self) -> None:
         """Synchronise le schéma de développement en mode debug."""
@@ -186,7 +181,6 @@ class MelodiWebSocketModule(ApplicationModule):
 
     async def load(self) -> None:
         """Initialise la configuration, le client WS, les routes, hooks, widget et assets."""
-        self.permissions = self._get_permissions()
         self.config_service = WebSocketConfigService(self)
         self.ws_client = WebSocketClientService(self.app)
         register_websocket_tasks(self)
